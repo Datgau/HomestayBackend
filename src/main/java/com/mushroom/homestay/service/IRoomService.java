@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public interface IRoomService {
     RoomResponse createRoom(RoomRequest request);
@@ -19,4 +20,19 @@ public interface IRoomService {
                                                      Integer guests, RoomType roomType,
                                                      BigDecimal minPrice, BigDecimal maxPrice,
                                                      Pageable pageable);
+    
+    // Time-based search (for hourly bookings)
+    PageResponse<RoomResponse> searchAvailableRoomsByTime(LocalDateTime checkIn, LocalDateTime checkOut,
+                                                         Integer guests, RoomType roomType,
+                                                         BigDecimal minPrice, BigDecimal maxPrice,
+                                                         Pageable pageable);
+    
+    // Branch-related methods
+    PageResponse<RoomResponse> getRoomsByBranch(Long branchId, Pageable pageable);
+    PageResponse<RoomResponse> searchAvailableRoomsByBranch(Long branchId, LocalDate checkIn, LocalDate checkOut,
+                                                           Integer guests, RoomType roomType,
+                                                           BigDecimal minPrice, BigDecimal maxPrice,
+                                                           Pageable pageable);
+    PageResponse<RoomResponse> searchAvailableRoomsByLocation(String location, LocalDate checkIn, LocalDate checkOut,
+                                                             Integer guests, Pageable pageable);
 }

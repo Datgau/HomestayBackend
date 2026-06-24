@@ -114,7 +114,6 @@ public class BranchServiceImpl implements IBranchService {
                 .size(branchPage.getSize())
                 .totalElements(branchPage.getTotalElements())
                 .totalPages(branchPage.getTotalPages())
-                .first(branchPage.isFirst())
                 .last(branchPage.isLast())
                 .build();
     }
@@ -139,7 +138,6 @@ public class BranchServiceImpl implements IBranchService {
                 .size(branchPage.getSize())
                 .totalElements(branchPage.getTotalElements())
                 .totalPages(branchPage.getTotalPages())
-                .first(branchPage.isFirst())
                 .last(branchPage.isLast())
                 .build();
     }
@@ -175,7 +173,6 @@ public class BranchServiceImpl implements IBranchService {
                 .size(branchPage.getSize())
                 .totalElements(branchPage.getTotalElements())
                 .totalPages(branchPage.getTotalPages())
-                .first(branchPage.isFirst())
                 .last(branchPage.isLast())
                 .build();
     }

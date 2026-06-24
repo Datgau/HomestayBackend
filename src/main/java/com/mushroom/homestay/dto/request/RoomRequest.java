@@ -27,6 +27,15 @@ public class RoomRequest {
     @DecimalMin(value = "0.0", inclusive = false, message = "Price must be greater than 0")
     private BigDecimal pricePerNight;
 
+    @DecimalMin(value = "0.0", inclusive = false, message = "Price per hour must be greater than 0")
+    private BigDecimal pricePerHour;
+
+    @Min(value = 1, message = "Minimum hourly duration must be at least 1")
+    private Integer minHourlyDuration = 3;
+
+    @Min(value = 1, message = "Maximum hourly duration must be at least 1")
+    private Integer maxHourlyDuration = 24;
+
     @NotNull(message = "Capacity is required")
     @Min(value = 1, message = "Capacity must be at least 1")
     private Integer capacity;
@@ -34,4 +43,7 @@ public class RoomRequest {
     private String amenities;
 
     private String thumbnailUrl;
+
+    @NotNull(message = "Branch ID is required")
+    private Long branchId;
 }

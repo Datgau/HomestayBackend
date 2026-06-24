@@ -3,7 +3,6 @@ package com.mushroom.homestay.config;
 import com.mushroom.homestay.security.JwtAuthEntryPoint;
 import com.mushroom.homestay.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,7 +22,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -35,9 +33,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthEntryPoint jwtAuthEntryPoint;
     private final UserDetailsService userDetailsService;
-
-    @Value("${app.cors.allowed-origins}")
-    private String allowedOrigins;
+    private final CorsProperties corsProperties;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -47,11 +43,24 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthEntryPoint))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // Public endpoints - no authentication required
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/client/rooms/**").permitAll()
-                .requestMatchers("/api/client/reviews/**").permitAll()
+                .requestMatchers("/api/client/reviews/room/**").permitAll() // Public room reviews
                 .requestMatchers("/ws/**").permitAll()
+                .requestMatchers("/actuator/health").permitAll()
+                
+                // Protected client endpoints - authentication required
+                .requestMatchers("/api/client/bookings/**").authenticated()
+                .requestMatchers("/api/client/reviews").authenticated() // Creating reviews
+                .requestMatchers("/api/client/reviews/my-reviews").authenticated()
+                .requestMatchers("/api/client/reviews/{id}").authenticated() // Delete own review
+                .requestMatchers("/api/client/profile/**").authenticated()
+                
+                // Admin endpoints - admin role required
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                
+                // All other requests require authentication
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -62,10 +71,24 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        
+        // Explicitly set allowed origins
+        config.setAllowedOriginPatterns(List.of("*")); // Allow all origins for development
+        config.setAllowedOrigins(corsProperties.getAllowedOrigins());
+        
+        // Set allowed methods
+        config.setAllowedMethods(corsProperties.getAllowedMethods());
+        
+        // Set allowed headers - be more explicit
         config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
+        config.setExposedHeaders(List.of("Authorization", "Content-Type"));
+        
+        // Allow credentials
+        config.setAllowCredentials(corsProperties.isAllowCredentials());
+        
+        // Set max age
+        config.setMaxAge(corsProperties.getMaxAge());
+        
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;

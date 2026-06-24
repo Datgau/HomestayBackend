@@ -1,5 +1,6 @@
 package com.mushroom.homestay.service.impl;
 
+import com.mushroom.homestay.config.MushroomHomestayProperties;
 import com.mushroom.homestay.dto.response.PageResponse;
 import com.mushroom.homestay.entity.Booking;
 import com.mushroom.homestay.entity.LoyaltyTransaction;
@@ -20,17 +21,16 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class LoyaltyServiceImpl implements ILoyaltyService {
 
-    // 1 point per 10,000 VND spent
-    private static final BigDecimal POINTS_RATE = BigDecimal.valueOf(10000);
-
     private final IUserRepository userRepository;
     private final ILoyaltyTransactionRepository loyaltyTransactionRepository;
+    private final MushroomHomestayProperties properties;
 
     @Override
     @Transactional
     public void earnPoints(Booking booking) {
+        BigDecimal pointsRate = BigDecimal.valueOf(properties.getLoyalty().getPointsRate());
         int pointsEarned = booking.getTotalPrice()
-                .divide(POINTS_RATE, 0, java.math.RoundingMode.DOWN)
+                .divide(pointsRate, 0, java.math.RoundingMode.DOWN)
                 .intValue();
 
         if (pointsEarned <= 0) return;
@@ -94,5 +94,10 @@ public class LoyaltyServiceImpl implements ILoyaltyService {
                 .totalPages(page.getTotalPages())
                 .last(page.isLast())
                 .build();
+    }
+
+    @Override
+    public Integer getPointsValue() {
+        return properties.getLoyalty().getPointsValue();
     }
 }

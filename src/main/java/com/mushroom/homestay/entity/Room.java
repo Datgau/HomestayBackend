@@ -9,10 +9,12 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+@EqualsAndHashCode(callSuper = true)
 @Entity
 @Table(name = "rooms")
 @Getter
 @Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -43,6 +45,17 @@ public class Room extends BaseEntity {
     @Column(name = "price_per_night", nullable = false, precision = 12, scale = 2)
     private BigDecimal pricePerNight;
 
+    @Column(name = "price_per_hour", precision = 12, scale = 2)
+    private BigDecimal pricePerHour;
+
+    @Column(name = "min_hourly_duration", nullable = false)
+    @Builder.Default
+    private Integer minHourlyDuration = 3; // Tối thiểu 3 giờ cho booking theo giờ
+
+    @Column(name = "max_hourly_duration", nullable = false)
+    @Builder.Default
+    private Integer maxHourlyDuration = 24; // Tối đa 24 giờ cho booking theo giờ
+
     @Column(nullable = false)
     private Integer capacity;
 
@@ -59,6 +72,10 @@ public class Room extends BaseEntity {
     @Column(name = "total_reviews")
     @Builder.Default
     private Integer totalReviews = 0;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "branch_id", nullable = true)
+    private Branch branch;
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @Builder.Default

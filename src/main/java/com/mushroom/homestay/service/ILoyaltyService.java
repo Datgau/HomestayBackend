@@ -9,4 +9,5 @@ public interface ILoyaltyService {
     void earnPoints(Booking booking);
     void usePoints(Booking booking, int pointsToUse);
     PageResponse<LoyaltyTransaction> getUserTransactions(Long userId, Pageable pageable);
+    Integer getPointsValue();
 }

@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +36,19 @@ public interface IBookingRepository extends JpaRepository<Booking, Long> {
             @Param("roomId") Long roomId,
             @Param("checkIn") LocalDate checkIn,
             @Param("checkOut") LocalDate checkOut
+    );
+
+    @Query("""
+        SELECT COUNT(b) > 0 FROM Booking b
+        WHERE b.room.id = :roomId
+        AND b.status NOT IN ('CANCELLED')
+        AND b.checkInTime < :checkOut
+        AND b.checkOutTime > :checkIn
+    """)
+    boolean existsConflictingBookingByTime(
+            @Param("roomId") Long roomId,
+            @Param("checkIn") LocalDateTime checkIn,
+            @Param("checkOut") LocalDateTime checkOut
     );
 
     @Query("""

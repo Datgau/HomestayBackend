@@ -48,10 +48,10 @@ public class Branch extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(precision = 10, scale = 8)
+    @Column(name = "latitude")
     private Double latitude;
 
-    @Column(precision = 11, scale = 8)
+    @Column(name = "longitude")
     private Double longitude;
 
     @Column(name = "is_active")

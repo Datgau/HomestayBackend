@@ -5,6 +5,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
+
 public class ReviewResponse {
     private Long id;
     private Long userId;

@@ -1,6 +1,7 @@
 package com.mushroom.homestay.dto.response;
 
 import com.mushroom.homestay.enums.BookingStatus;
+import com.mushroom.homestay.enums.BookingType;
 import com.mushroom.homestay.enums.PaymentStatus;
 import lombok.Data;
 
@@ -18,8 +19,11 @@ public class BookingResponse {
     private String roomNumber;
     private LocalDate checkInDate;
     private LocalDate checkOutDate;
+    private LocalDateTime checkInTime;
+    private LocalDateTime checkOutTime;
     private Integer numGuests;
     private BigDecimal totalPrice;
+    private BookingType bookingType;
     private BookingStatus status;
     private PaymentStatus paymentStatus;
     private String specialRequests;

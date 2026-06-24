@@ -98,23 +98,139 @@ src/main/java/com/mushroom/homestay/
 
 ### Yêu cầu
 - Java 17+
-- PostgreSQL
-- Maven
+- Maven 3.6+
+- Docker (chỉ cho database)
+
+### Cách 1: Sử dụng scripts (Khuyến nghị)
+
+#### Windows:
+```bash
+# Khởi động database
+scripts\start-database.bat
+
+# Chạy backend (profile dev)
+scripts\run-backend.bat
+
+# Chạy backend với profile khác
+scripts\run-backend.bat prod
+
+# Dừng database
+scripts\stop-database.bat
+```
+
+#### Linux/Mac:
+```bash
+# Cấp quyền thực thi
+chmod +x scripts/*.sh
+
+# Khởi động database
+./scripts/start-database.sh
+
+# Chạy backend (profile dev)
+./scripts/run-backend.sh
+
+# Chạy backend với profile khác
+./scripts/run-backend.sh prod
+
+# Dừng database
+./scripts/stop-database.sh
+```
+
+### Cách 2: Chạy thủ công
+
+#### 1. Khởi động PostgreSQL Database
+```bash
+docker run -d \
+  --name mushroom-postgres \
+  -e POSTGRES_DB=mushroom_homestay \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -p 5432:5432 \
+  -v mushroom_postgres_data:/var/lib/postgresql/data \
+  postgres:15-alpine
+```
+
+#### 2. Chạy Backend
+```bash
+# Development
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+
+# Production
+mvn spring-boot:run -Dspring-boot.run.profiles=prod
+```
 
 ### Cấu hình database
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/mushroom_homestay
-spring.datasource.username=postgres
-spring.datasource.password=postgres
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mushroom_homestay
+    username: postgres
+    password: postgres
 ```
 
-### Chạy ứng dụng
+### Configuration Properties
+Dự án sử dụng `@ConfigurationProperties` để type-safe configuration:
+
+- **CorsProperties**: Cấu hình CORS với `app.cors.*`
+- **MushroomHomestayProperties**: Cấu hình business logic với `mushroom.homestay.*`
+
+### Test Configuration
 ```bash
-mvn spring-boot:run
+# Test configuration loading
+./scripts/test-config.sh   # Linux/Mac
+scripts\test-config.bat    # Windows
 ```
+
+### Profiles
+- **default**: Cấu hình cơ bản cho development
+- **dev**: Development với database riêng và logging debug
+- **prod**: Production với environment variables và connection pooling
+- **test**: Test với H2 in-memory database
 
 ### Tài khoản mặc định
 - **Admin**: admin@mushroom.com / admin123
+
+### URLs
+- **Backend API**: http://localhost:8080
+- **Health Check**: http://localhost:8080/actuator/health
+- **API Documentation**: Xem phần API Endpoints bên dưới
+
+## Quản lý Database
+
+### Kết nối database
+```bash
+# Sử dụng psql
+docker exec -it mushroom-postgres psql -U postgres -d mushroom_homestay
+
+# Hoặc sử dụng GUI tools với thông tin:
+# Host: localhost
+# Port: 5432
+# Database: mushroom_homestay
+# Username: postgres
+# Password: postgres
+```
+
+### Backup & Restore
+```bash
+# Backup
+docker exec mushroom-postgres pg_dump -U postgres mushroom_homestay > backup.sql
+
+# Restore
+docker exec -i mushroom-postgres psql -U postgres mushroom_homestay < backup.sql
+```
+
+### Reset Database
+```bash
+# Dừng và xóa container
+docker stop mushroom-postgres
+docker rm mushroom-postgres
+
+# Xóa volume (mất dữ liệu)
+docker volume rm mushroom_postgres_data
+
+# Khởi động lại
+./scripts/start-database.sh
+```
 
 ## WebSocket Endpoints
 
